@@ -28,5 +28,6 @@
 - put /api/task/{id}
 - delete /api/task/{id}
 
-- **untuk ubah data/put, di requestnya formdata nya tambahkan "_method', 'PUT'"**
+## CATATAN
+**untuk ubah data/put, di requestnya formdata nya tambahkan "_method', 'PUT'"**
 
