@@ -46,7 +46,12 @@ class ProjectController extends Controller
 
         DB::beginTransaction();
         try {
-            $project = Project::create($request->all());
+            $project = Project::create([
+                'nama_project' => $request->nama_project,
+                'deskripsi' => $request->deskripsi,
+                'deadline' => date('Y-m-d H:i:s', strtotime($request->deadline)),
+                'status' => $request->status,
+            ]);
             DB::commit();
             return response()->json([
                 'success' => true,
@@ -118,7 +123,12 @@ class ProjectController extends Controller
 
         DB::beginTransaction();
         try {
-            $project->update($request->all());
+            $project->update([
+                'nama_project' => $request->nama_project,
+                'deskripsi' => $request->deskripsi,
+                'deadline' => date('Y-m-d H:i:s', strtotime($request->deadline)),
+                'status' => $request->status,
+            ]);
             DB::commit();
             return response()->json([
                 'success' => true,

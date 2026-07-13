@@ -24,7 +24,7 @@ class TaskController extends Controller
                 'data' => null,
             ], 404);
         }
-        $tasks = Task::with('project')->where('project_id', $id)->get();
+        $tasks = Task::with(['project:id,nama_project', 'user:id,name'])->where('project_id', $id)->get();
         return response()->json([
             'success' => true,
             'message' => 'Berhasil',
@@ -91,7 +91,7 @@ class TaskController extends Controller
      */
     public function show($id)
     {
-        $task = Task::with('project')->find($id);
+        $task = Task::with(['project:id,nama_project', 'user:id,name'])->find($id);
         if (!$task) {
             return response()->json([
                 'success' => false,
