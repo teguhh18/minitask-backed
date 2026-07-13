@@ -13,9 +13,6 @@ use Illuminate\Support\Facades\Route;
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
-// =====================================================================
-// AUTHENTICATED ROUTES
-// =====================================================================
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
@@ -24,11 +21,25 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
 
-    // ADMIN
-    // Project Routes
-    Route::resource('project', ProjectController::class)->names('project');
+    // =========================================================================
+    // PROJECT ROUTES (Dipecah berdasarkan Hak Akses Role)
+    // =========================================================================
 
-    // Task Routes
+    // Bisa diakses oleh Admin & Developer (Hanya Read / Lihat Data: index & show)
+    Route::apiResource('project', ProjectController::class)
+        ->only(['index', 'show'])
+        ->names('project');
+
+    // KHUSUS ADMIN (store, update, destroy)
+    Route::middleware('role:admin')->group(function () {
+        Route::apiResource('project', ProjectController::class)
+            ->except(['index', 'show'])
+            ->names('project');
+    });
+
+    // =========================================================================
+    // TASK ROUTES
+    // =========================================================================
     Route::get('/project/{id}/tasks', [TaskController::class, 'index'])->name('task.index');
     Route::post('/project/{id}/tasks', [TaskController::class, 'store'])->name('task.store');
 

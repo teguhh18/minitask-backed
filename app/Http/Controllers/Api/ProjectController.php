@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Validator};
-use Illuminate\Http\Exceptions\HttpResponseException;
 
 class ProjectController extends Controller
 {
@@ -28,7 +27,6 @@ class ProjectController extends Controller
      */
     public function store(Request $request)
     {
-        $this->isAdmin();
 
         $rules = ([
             'nama_project' => 'required|string|max:255',
@@ -91,7 +89,6 @@ class ProjectController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $this->isAdmin();
 
         $project = Project::find($id);
 
@@ -141,9 +138,16 @@ class ProjectController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Project $project)
+    public function destroy($id)
     {
-        $this->isAdmin();
+        $project = Project::find($id);
+        if (!$project) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal, Project tidak ditemukan',
+                'data' => null,
+            ], 404);
+        }
 
         DB::beginTransaction();
 
@@ -164,17 +168,6 @@ class ProjectController extends Controller
                 'message' => 'Hapus Project Gagal: ' . $e->getMessage(),
                 'data' => $project,
             ], 500);
-        }
-    }
-
-    public function isAdmin()
-    {
-        if (!auth()->user()->isAdmin()) {
-            throw new HttpResponseException(response()->json([
-                'success' => false,
-                'message' => 'Akses ditolak. Hanya admin yang dapat mengakses.',
-                'data' => null,
-            ], 403));
         }
     }
 }
