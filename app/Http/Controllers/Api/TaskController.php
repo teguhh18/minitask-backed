@@ -143,6 +143,7 @@ class TaskController extends Controller
                 'deskripsi_task' => $request->deskripsi_task,
                 'status' => $request->status,
             ]);
+            DB::commit();
 
             return response()->json([
                 'success' => true,
@@ -178,6 +179,7 @@ class TaskController extends Controller
         DB::beginTransaction();
         try {
             $task->delete();
+            DB::commit();
 
             return response()->json([
                 'success' => true,
