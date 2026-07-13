@@ -8,16 +8,6 @@ class Task extends Model
 {
     protected $table = 'tasks';
 
-    // protected $fillable = [
-    //     'kategori_id',
-    //     'user_id',
-    //     'judul',
-    //     'deskripsi',
-    //     'status',
-    //     'pesan_tanggapan',
-    //     'foto',
-    // ];
-
     protected $guarded = ['id'];
 
     public function user()

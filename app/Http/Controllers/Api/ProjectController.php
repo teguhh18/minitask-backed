@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\{DB, Validator};
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 class ProjectController extends Controller
 {
@@ -20,16 +20,7 @@ class ProjectController extends Controller
             'success' => true,
             'message' => 'Berhasil',
             'data' => $projects,
-        ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        $title = 'Tambah Project';
-        return view('admin.project.create', compact('title'));
+        ], 200);
     }
 
     /**
@@ -37,6 +28,8 @@ class ProjectController extends Controller
      */
     public function store(Request $request)
     {
+        $this->isAdmin();
+
         $rules = ([
             'nama_project' => 'required|string|max:255',
             'deskripsi' => 'required|string|max:255',
@@ -50,7 +43,7 @@ class ProjectController extends Controller
                 'status' => false,
                 'message' => 'Tambah Project Gagal',
                 'data' => $validator->errors(),
-            ], 401);
+            ], 400);
         }
 
         DB::beginTransaction();
@@ -61,40 +54,55 @@ class ProjectController extends Controller
                 'success' => true,
                 'message' => 'Tambah Project Berhasil',
                 'data' => $project,
-            ]);
+            ], 201);
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json([
                 'success' => false,
-                'message' => 'Tambah Project Gagal',
-                'data' => '',
-            ]);
+                'message' => 'Tambah Project Gagal: ' . $e->getMessage(),
+                'data' => null,
+            ], 500);
         }
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Project $project)
+    public function show($id)
     {
-        $title = 'Detail Project';
-        return view('admin.project.show', compact('project', 'title'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Project $project)
-    {
-        $title = 'Ubah Project : ' . $project->nama_project;
-        return view('admin.project.edit', compact('project', 'title'));
+        $project = Project::find($id);
+        if ($project) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Berhasil',
+                'data' => $project,
+            ], 200);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal, Project tidak ditemukan',
+                'data' => null,
+            ], 404);
+        }
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Project $project)
+    public function update(Request $request, $id)
     {
+        $this->isAdmin();
+
+        $project = Project::find($id);
+
+        if (!$project) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal, Project tidak ditemukan',
+                'data' => null,
+            ], 404);
+        }
+
         $rules = ([
             'nama_project' => 'required|string|max:255',
             'deskripsi' => 'required|string|max:255',
@@ -108,7 +116,7 @@ class ProjectController extends Controller
                 'status' => false,
                 'message' => 'Ubah Project Gagal',
                 'data' => $validator->errors(),
-            ], 401);
+            ], 400);
         }
 
         DB::beginTransaction();
@@ -119,14 +127,14 @@ class ProjectController extends Controller
                 'success' => true,
                 'message' => 'Ubah Project Berhasil',
                 'data' => $project,
-            ]);
+            ], 200);
         } catch (\Exception $e) {
             DB::rollback();
             return response()->json([
                 'success' => false,
-                'message' => 'Ubah Project Gagal',
-                'data' => '',
-            ]);
+                'message' => 'Ubah Project Gagal: ' . $e->getMessage(),
+                'data' => null,
+            ], 500);
         }
     }
 
@@ -135,6 +143,8 @@ class ProjectController extends Controller
      */
     public function destroy(Project $project)
     {
+        $this->isAdmin();
+
         DB::beginTransaction();
 
         try {
@@ -144,27 +154,27 @@ class ProjectController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Hapus Project Berhasil',
-                'data' => '',
-            ]);
+                'data' => null,
+            ], 200);
         } catch (\Exception $e) {
             DB::rollBack();
 
             return response()->json([
                 'success' => false,
-                'message' => 'Hapus Project Gagal',
-                'data' => '',
-            ]);
+                'message' => 'Hapus Project Gagal: ' . $e->getMessage(),
+                'data' => $project,
+            ], 500);
         }
     }
 
-    public function modalDelete($id)
+    public function isAdmin()
     {
-        $project = Project::find($id);
-        $title = 'Hapus Project - ' . $project->nama_project . '?';
-        $view = view('admin.project.delete', compact('title', 'project'))->render();
-        return response()->json([
-            'success' => true,
-            'html' => $view
-        ]);
+        if (!auth()->user()->isAdmin()) {
+            throw new HttpResponseException(response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak. Hanya admin yang dapat mengakses.',
+                'data' => null,
+            ], 403));
+        }
     }
 }

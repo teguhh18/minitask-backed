@@ -56,19 +56,13 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    /**
-     * Check if user has user role.
-     */
-    public function isUser(): bool
+    public function projects()
     {
-        return $this->role === 'user';
+        return $this->hasMany(Project::class, 'user_id');
     }
 
-    /**
-     * Get the pengaduan for the user.
-     */
-    public function pengaduan()
+    public function tasks()
     {
-        return $this->hasMany(Pengaduan::class);
+        return $this->hasMany(Task::class, 'assigned_to');
     }
 }

@@ -23,7 +23,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role' => 'user', // Default role
+            'role' => 'developer', // Default role
         ]);
 
         $token = $user->createToken('auth-token')->plainTextToken;

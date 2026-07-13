@@ -1,24 +1,11 @@
 <?php
 
-use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\AuthController;
-use App\Http\Controllers\Api\DashboardController;
-use App\Http\Controllers\Api\KategoriPengaduanController;
-use App\Http\Controllers\Api\PengaduanController;
 use App\Http\Controllers\Api\ProfileController;
-use App\Http\Controllers\Api\Admin\PengaduanController as AdminPengaduanController;
-use App\Http\Controllers\User\TaskController;
+use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Semua route di file ini otomatis mendapat prefix /api
-| Autentikasi menggunakan Laravel Sanctum (token-based)
-|
-*/
 
 // =====================================================================
 // PUBLIC ROUTES (Guest)
@@ -30,68 +17,22 @@ Route::post('/login', [AuthController::class, 'login']);
 // AUTHENTICATED ROUTES
 // =====================================================================
 Route::middleware('auth:sanctum')->group(function () {
-
-    // -----------------------------------------------------------------
-    // Auth
-    // -----------------------------------------------------------------
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
 
-    // -----------------------------------------------------------------
-    // Profile
-    // -----------------------------------------------------------------
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
 
-    // -----------------------------------------------------------------
-    // Dashboard (role-adaptive stats)
-    // -----------------------------------------------------------------
-    Route::get('/dashboard', [DashboardController::class, 'index']);
+    // ADMIN
+    // Project Routes
+    Route::resource('project', ProjectController::class)->names('project');
 
-    // -----------------------------------------------------------------
-    // Project
-    // - GET index: semua user bisa akses (untuk dropdown form)
-    // - CRUD lainnya: admin only
-    // -----------------------------------------------------------------
-    Route::get('/kategori-pengaduan', [KategoriPengaduanController::class, 'index']);
+    // Task Routes
+    Route::get('/project/{id}/tasks', [TaskController::class, 'index'])->name('task.index');
+    Route::post('/project/{id}/tasks', [TaskController::class, 'store'])->name('task.store');
 
-    Route::middleware('role:admin')->group(function () {
-        Route::post('/kategori-pengaduan', [KategoriPengaduanController::class, 'store']);
-        Route::get('/kategori-pengaduan/{kategoriPengaduan}', [KategoriPengaduanController::class, 'show']);
-        Route::put('/kategori-pengaduan/{kategoriPengaduan}', [KategoriPengaduanController::class, 'update']);
-        Route::delete('/kategori-pengaduan/{kategoriPengaduan}', [KategoriPengaduanController::class, 'destroy']);
-    });
-
-    Route::middleware('role:admin')->group(function () {
-        Route::post('/project', [KategoriPengaduanController::class, 'store']);
-        Route::get('/project/{project}', [KategoriPengaduanController::class, 'show']);
-        Route::put('/project/{project}', [KategoriPengaduanController::class, 'update']);
-        Route::delete('/project/{project}', [KategoriPengaduanController::class, 'destroy']);
-    });
-
-    // -----------------------------------------------------------------
-    // Pengaduan (User - own data)
-    // - User hanya bisa akses pengaduan miliknya sendiri
-    // - Ownership check dilakukan di controller
-    // -----------------------------------------------------------------
-    Route::apiResource('pengaduan', PengaduanController::class);
-
-    // -----------------------------------------------------------------
-    // Admin: Pengaduan Management
-    // - List semua pengaduan, detail, dan tanggapi
-    // -----------------------------------------------------------------
-    Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/pengaduan', [AdminPengaduanController::class, 'index'])->name('pengaduan.index');
-        Route::get('/pengaduan/{pengaduan}', [AdminPengaduanController::class, 'show'])->name('pengaduan.show');
-        Route::put('/pengaduan/{pengaduan}', [AdminPengaduanController::class, 'update'])->name('pengaduan.update');
-    });
-});
-
-
-Route::middleware('auth:sanctum')->group(function () {
-    Route::resource('admin/project', ProjectController::class)->names('admin.project');
-    Route::resource('admin/task', ProjectController::class)->names('admin.task');
-    // USER
-    Route::resource('task', TaskController::class)->names('user.task');
+    Route::get('/tasks/{id}', [TaskController::class, 'show'])->name('task.show');
+    Route::put('/tasks/{id}', [TaskController::class, 'update'])->name('task.update');
+    Route::delete('/tasks/{id}', [TaskController::class, 'destroy'])->name('task.destroy');
 });
